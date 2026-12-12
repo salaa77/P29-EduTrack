@@ -1,6 +1,8 @@
 
 from typing import Literal
 
+from fastapi.middleware.cors import CORSMiddleware
+
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
@@ -21,6 +23,18 @@ app = FastAPI(
     title="EduTrack API",
     description="API de suivi et d'analyse de la progression des etudiants",
     version="1.0.0"
+)
+# Configuration CORS pour le frontend React
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 
