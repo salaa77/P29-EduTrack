@@ -7,8 +7,9 @@ import {
   Navigate,
 } from 'react-router-dom'
 
-import MainLayout from './layouts/MainLayout'
+import { Toaster } from 'react-hot-toast'
 
+import MainLayout from './layouts/MainLayout'
 import Dashboard from './pages/Dashboard'
 import Students from './pages/Students'
 import StudentProgress from './pages/StudentProgress'
@@ -20,6 +21,19 @@ import StudentSpace from './pages/StudentSpace'
 function App() {
   return (
     <BrowserRouter>
+
+    
+  <Toaster
+  position="top-right"
+  toastOptions={{
+    duration: 4000,
+    style: {
+      borderRadius: '12px',
+      fontSize: '14px',
+      padding: '14px',
+    },
+  }}
+/>
       <Routes>
 
         <Route path="/" element={<MainLayout />}>
