@@ -1,7 +1,7 @@
 
 from backend.database import db
 from pymongo import ASCENDING
-
+from backend.integrity import ACTIVITY_RULE, COURSE_RULE
 
 # ==================================================
 # 1. Validation de la collection students
@@ -177,6 +177,13 @@ def create_collections():
     existing = db.list_collection_names()
 
     for name, schema in schemas.items():
+
+        # Nouvelles regles d'integrite MongoDB
+        if name == "activities":
+            schema = {"$and": [schema, ACTIVITY_RULE]}
+
+        elif name == "courses":
+            schema = {"$and": [schema, COURSE_RULE]}
 
         if name not in existing:
 
