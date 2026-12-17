@@ -4,8 +4,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 .streamlit/secrets.toml
-.vscode/EduTrack_Backend_Audit.zip
+.vscode/
 .coverage
 htmlcov/
-.coverage
-htmlcov/
+EduTrack_Backend_*.zip
+EduTrack_B1_10_*.zip
