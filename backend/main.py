@@ -1,6 +1,8 @@
 
 from typing import Literal
 
+from backend.routers.analytics import router as advanced_analytics_router
+
 from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -24,6 +26,8 @@ app = FastAPI(
     description="API de suivi et d'analyse de la progression des etudiants",
     version="1.0.0"
 )
+
+app.include_router(advanced_analytics_router)
 # Configuration CORS pour le frontend React
 
 app.add_middleware(
