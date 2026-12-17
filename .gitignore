@@ -7,3 +7,5 @@ __pycache__/
 .vscode/EduTrack_Backend_Audit.zip
 .coverage
 htmlcov/
+.coverage
+htmlcov/
