@@ -10,7 +10,12 @@ from backend.database import db
 
 # Afficher la liste des etudiants
 
-def get_students(group=None, status=None):
+def get_students(
+    group=None,
+    status=None,
+    skip=0,
+    limit=100
+):
 
     query = {}
 
@@ -24,7 +29,10 @@ def get_students(group=None, status=None):
         db.students.find(
             query,
             {"_id": 0}
-        ).sort("student_id", 1)
+        )
+        .sort("student_id", 1)
+        .skip(skip)
+        .limit(limit)
     )
 
 

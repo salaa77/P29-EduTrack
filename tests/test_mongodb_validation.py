@@ -104,17 +104,19 @@ def test_invalid_score(test_db, score):
 # 1 cas de module valide
 def test_valid_course(test_db):
 
+    uid = uuid4().hex
+
     result = test_db.courses.insert_one({
-        "course_id": f"TEST_{uuid4().hex}",
+        "course_id": f"TEST_{uid}",
         "title": "Module de test",
         "chapters": [
             {
-                "chapter_id": "CH01",
+                "chapter_id": f"CH01_{uid}",
                 "title": "Chapitre 1",
                 "order": 1
             },
             {
-                "chapter_id": "CH02",
+                "chapter_id": f"CH02_{uid}",
                 "title": "Chapitre 2",
                 "order": 2
             }

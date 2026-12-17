@@ -233,6 +233,11 @@ def create_indexes():
         unique=True
     )
 
+    db.courses.create_index(
+    "chapters.chapter_id",
+    unique=True
+)
+
     # Activities
     db.activities.create_index(
         [
