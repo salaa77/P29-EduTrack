@@ -1,12 +1,22 @@
 
 from typing import Literal
 
+from backend.routers.analytics import router as advanced_analytics_router
+
 from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
-from pymongo.errors import DuplicateKeyError, PyMongoError
+import logging
+
+from pymongo.errors import (
+    DuplicateKeyError,
+    PyMongoError,
+    WriteError
+)
+
+logger = logging.getLogger("edutrack")
 
 from backend.database import db
 from backend import crud, analytics
@@ -24,6 +34,8 @@ app = FastAPI(
     description="API de suivi et d'analyse de la progression des etudiants",
     version="1.0.0"
 )
+
+app.include_router(advanced_analytics_router)
 # Configuration CORS pour le frontend React
 
 app.add_middleware(
@@ -53,8 +65,40 @@ async def duplicate_error(request: Request, exc: DuplicateKeyError):
     )
 
 
+@app.exception_handler(WriteError)
+async def write_error(request: Request, exc: WriteError):
+
+    if exc.code == 121:
+
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": "Document non conforme aux contraintes MongoDB."
+            }
+        )
+
+    logger.error(
+        "Erreur MongoDB sur %s",
+        request.url.path,
+        exc_info=exc
+    )
+
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": "Erreur lors de l'ecriture en base."
+        }
+    )
+
+
 @app.exception_handler(PyMongoError)
 async def database_error(request: Request, exc: PyMongoError):
+
+    logger.error(
+        "Erreur MongoDB sur %s",
+        request.url.path,
+        exc_info=exc
+    )
 
     return JSONResponse(
         status_code=503,
@@ -96,10 +140,17 @@ def health():
 @app.get("/students", tags=["Etudiants"])
 def list_students(
     group: Literal["G1", "G2", "G3", "G4"] | None = None,
-    status: Literal["active", "inactive"] | None = None
+    status: Literal["active", "inactive"] | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=200)
 ):
 
-    return crud.get_students(group, status)
+    return crud.get_students(
+        group=group,
+        status=status,
+        skip=skip,
+        limit=limit
+    )
 
 
 @app.get("/students/{student_id}", tags=["Etudiants"])
