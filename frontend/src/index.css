@@ -1,8 +1,7 @@
-
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
   color: #0f172a;
   background-color: #f5f7fb;
   font-synthesis: none;
@@ -33,4 +32,86 @@ button:disabled {
 ::selection {
   background-color: #dbeafe;
   color: #1e40af;
+}
+
+@theme {
+  --text-xs: 0.8125rem;
+  --color-slate-500: #53647a;
+  --color-blue-600: #4845cd;
+  --color-blue-700: #3834b4;
+  --color-blue-50: #eef2ff;
+}
+@layer components {
+  .chapter-progress {
+    @apply mt-1 block h-2 w-24 appearance-none overflow-hidden rounded-full border-0 bg-slate-200;
+  }
+  .chapter-progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .chapter-progress::-webkit-progress-value {
+    @apply rounded-full bg-blue-600;
+  }
+  .chapter-progress::-moz-progress-bar {
+    @apply rounded-full bg-blue-600;
+  }
+  .plots {
+    @apply grid gap-5 xl:grid-cols-2;
+  }
+  .action {
+    @apply inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:border-indigo-300;
+  }
+  .muted {
+    @apply text-sm font-normal text-slate-500;
+  }
+  .metrics {
+    @apply mb-5 grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4 md:grid-cols-4;
+  }
+  .metrics dt {
+    @apply text-xs text-slate-600;
+  }
+  .metrics dd {
+    @apply mt-1 text-base font-semibold sm:text-xl;
+  }
+  .report {
+    @apply w-full whitespace-nowrap text-left text-sm text-slate-700;
+  }
+  .report th {
+    @apply sticky top-0 bg-white text-xs font-semibold text-slate-500;
+  }
+  .report th,
+  .report td {
+    @apply border-b border-slate-100 px-3 py-4;
+  }
+  .report tbody tr:hover {
+    @apply bg-indigo-50/50;
+  }
+  .badge {
+    @apply rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold;
+  }
+  .high {
+    @apply bg-rose-50 text-rose-700;
+  }
+  .moderate {
+    @apply bg-amber-50 text-amber-800;
+  }
+  .low {
+    @apply bg-emerald-50 text-emerald-800;
+  }
+}
+main {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid #818cf8;
+  outline-offset: 2px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

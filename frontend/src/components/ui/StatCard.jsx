@@ -17,7 +17,7 @@ function StatCard({
 }) {
   return (
     <article className="rounded-2xl border border-slate-200
-      bg-white p-5 shadow-sm transition-all duration-200
+      bg-white p-3 sm:p-5 shadow-sm transition-all duration-200
       hover:-translate-y-0.5 hover:shadow-md">
 
       <div className="flex items-start justify-between gap-3">
@@ -25,19 +25,19 @@ function StatCard({
           {title}
         </p>
 
-        <div className={`rounded-xl p-3 ${colors[color] || colors.blue}`}>
+        <div className={`hidden sm:block rounded-xl p-2 ${colors[color] || colors.blue}`}>
           <Icon size={22} strokeWidth={1.8} />
         </div>
       </div>
 
-      <h3 className="mt-3 text-3xl font-bold
+      <h3 className="mt-3 text-xl sm:text-2xl font-bold
         tracking-tight text-slate-900">
         {value}
       </h3>
 
-      <p className="mt-2 text-xs text-slate-500">
+      {description && <p className="mt-2 text-xs text-slate-500">
         {description}
-      </p>
+      </p>}
     </article>
   )
 }

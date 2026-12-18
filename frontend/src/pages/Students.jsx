@@ -1,4 +1,3 @@
-
 import { useState, useMemo } from 'react'
 
 import {
@@ -26,6 +25,7 @@ function normalize(value) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/\s+/g, ' ')
     .trim()
 }
 
@@ -51,16 +51,17 @@ function Students() {
   const [selectedStudent, setSelectedStudent] = useState(null)
   const [studentToDelete, setStudentToDelete] = useState(null)
 
-  const groups = useMemo(() => (
-    [...new Set(students.map((student) => student.group))].sort()
-  ), [students])
+  const groups = useMemo(
+    () => [...new Set(students.map((student) => student.group))].sort(),
+    [students],
+  )
 
   const activeCount = students.filter(
-    (student) => student.status === 'active'
+    (student) => student.status === 'active',
   ).length
 
   const inactiveCount = students.filter(
-    (student) => student.status === 'inactive'
+    (student) => student.status === 'inactive',
   ).length
 
   const filteredStudents = useMemo(() => {
@@ -70,7 +71,7 @@ function Students() {
       .filter((student) => {
         const searchableText = normalize(
           `${student.student_id} ${student.first_name}
-          ${student.last_name} ${student.email}`
+          ${student.last_name} ${student.email}`,
         )
 
         return (
@@ -79,23 +80,18 @@ function Students() {
           (!status || student.status === status)
         )
       })
-      .sort((a, b) => a.student_id.localeCompare(
-        b.student_id,
-        undefined,
-        { numeric: true }
-      ))
+      .sort((a, b) =>
+        a.student_id.localeCompare(b.student_id, undefined, { numeric: true }),
+      )
   }, [students, search, group, status])
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredStudents.length / pageSize)
-  )
+  const totalPages = Math.max(1, Math.ceil(filteredStudents.length / pageSize))
 
   const currentPage = Math.min(page, totalPages)
 
   const visibleStudents = filteredStudents.slice(
     (currentPage - 1) * pageSize,
-    currentPage * pageSize
+    currentPage * pageSize,
   )
 
   const nextId = useMemo(() => {
@@ -128,21 +124,38 @@ function Students() {
 
   async function handleFormSubmit(data) {
     if (selectedStudent) {
-      return editStudent(selectedStudent.student_id, data)
+      const result = await editStudent(selectedStudent.student_id, data)
+      if (
+        result === true &&
+        ((group && group !== data.group) ||
+          (status && status !== data.status) ||
+          search)
+      ) {
+        resetFilters()
+        setSearch(selectedStudent.student_id)
+      }
+      return result
     }
 
-    return addStudent(data)
+    const result = await addStudent(data)
+    if (result === true) {
+      resetFilters()
+      setSearch(data.student_id)
+    }
+    return result
   }
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-7">
-
-      <div className="flex flex-wrap items-center
-        justify-between gap-4">
-
+      <div
+        className="flex flex-wrap items-center
+        justify-between gap-4"
+      >
         <div>
-          <h1 className="text-2xl font-bold
-            tracking-tight text-slate-900 lg:text-3xl">
+          <h1
+            className="text-2xl font-bold
+            tracking-tight text-slate-900 lg:text-3xl"
+          >
             Gestion des étudiants
           </h1>
 
@@ -152,7 +165,6 @@ function Students() {
         </div>
 
         <div className="flex items-center gap-3">
-
           <button
             onClick={loadStudents}
             disabled={loading || saving}
@@ -161,10 +173,7 @@ function Students() {
               bg-white p-3 text-slate-500
               hover:text-blue-600 disabled:opacity-50"
           >
-            <RefreshCw
-              size={18}
-              className={loading ? 'animate-spin' : ''}
-            />
+            <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
 
           <button
@@ -178,22 +187,16 @@ function Students() {
             <UserPlus size={18} />
             Nouvel étudiant
           </button>
-
         </div>
       </div>
 
       {loading ? (
         <LoadingState />
       ) : error ? (
-        <ErrorState
-          message={error}
-          onRetry={loadStudents}
-        />
+        <ErrorState message={error} onRetry={loadStudents} />
       ) : (
         <>
-
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-
             <StatCard
               title="Total des étudiants"
               value={students.length}
@@ -225,22 +228,21 @@ function Students() {
               icon={Layers}
               color="purple"
             />
-
           </div>
 
-          <section className="overflow-hidden rounded-2xl
-            border border-slate-200 bg-white shadow-sm">
-
+          <section
+            className="overflow-hidden rounded-2xl
+            border border-slate-200 bg-white shadow-sm"
+          >
             <div className="space-y-5 p-5 lg:p-6">
-
               <div>
                 <h2 className="font-semibold text-slate-900">
                   Liste des étudiants
                 </h2>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  {filteredStudents.length} étudiant(s) correspondant
-                  aux critères sélectionnés
+                  {filteredStudents.length} étudiant(s) correspondant aux
+                  critères sélectionnés
                 </p>
               </div>
 
@@ -263,7 +265,6 @@ function Students() {
                 groups={groups}
                 onReset={resetFilters}
               />
-
             </div>
 
             <StudentTable
@@ -279,9 +280,7 @@ function Students() {
               onEdit={openEditForm}
               onDelete={setStudentToDelete}
             />
-
           </section>
-
         </>
       )}
 
@@ -303,7 +302,6 @@ function Students() {
           onConfirm={removeStudent}
         />
       )}
-
     </div>
   )
 }

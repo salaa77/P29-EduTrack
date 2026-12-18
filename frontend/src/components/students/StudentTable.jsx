@@ -82,11 +82,11 @@ function StudentTable({
                       </div>
 
                       <div>
-                        <p className="text-sm font-semibold text-slate-800">
+                        <Link to={"/progress?student="+student.student_id} className="text-sm font-semibold text-slate-800 hover:text-blue-700 hover:underline">
                           {student.first_name} {student.last_name}
-                        </p>
+                        </Link>
 
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-slate-500">
                           {student.student_id}
                         </p>
                       </div>

@@ -72,3 +72,11 @@ export const getEvaluationHistory = async (studentId) => {
 
   return response.data
 }
+
+const advanced = async path => (await api.get('/analytics/advanced/' + path)).data
+export const getDistribution = () => advanced('score-distribution')
+export const getPerformance = () => advanced('course-performance')
+export const getEngagement = () => advanced('engagement')
+export const getMonthly = () => advanced('monthly-performance')
+export const getRisk = () => advanced('student-risk')
+export const getProfile = () => advanced('evaluation-profile')
