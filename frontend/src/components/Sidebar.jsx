@@ -8,8 +8,6 @@ import {
   BookOpen,
   ClipboardList,
   BellRing,
-  UserRound,
-  Database,
   X,
 } from 'lucide-react'
 
@@ -35,20 +33,16 @@ const navigation = [
     icon: BookOpen,
   },
   {
-    label: 'Évaluations',
+    label: 'Analyses des notes',
     path: '/evaluations',
     icon: ClipboardList,
   },
   {
-    label: 'Alertes pédagogiques',
+    label: 'Risque pédagogique',
     path: '/alerts',
     icon: BellRing,
   },
-  {
-    label: 'Espace étudiant',
-    path: '/student-space',
-    icon: UserRound,
-  },
+
 ]
 
 function Sidebar({ open, onClose }) {
@@ -65,7 +59,7 @@ function Sidebar({ open, onClose }) {
         className={`fixed inset-y-0 left-0 z-50 flex w-64
         flex-col bg-[#101b33] text-white transition-transform
         duration-300 lg:translate-x-0
-        ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        ${open ? 'translate-x-0' : '-translate-x-full invisible lg:visible'}`}
       >
         {/* Identite visuelle */}
         <div className="flex items-center gap-3 px-6 py-8">
@@ -77,8 +71,8 @@ function Sidebar({ open, onClose }) {
             <h1 className="text-xl font-bold tracking-tight">
               EduTrack
             </h1>
-            <p className="text-[11px] text-slate-400">
-              Student Progress Analytics
+            <p className="text-xs text-slate-300">
+              Suivi pédagogique
             </p>
           </div>
 
@@ -95,8 +89,8 @@ function Sidebar({ open, onClose }) {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-7">
-          <p className="mb-4 px-3 text-[10px] font-semibold
-            tracking-[0.18em] text-slate-500">
+          <p className="mb-4 px-3 text-[11px] font-semibold
+            tracking-[0.14em] text-slate-300">
             ESPACE PÉDAGOGIQUE
           </p>
 
@@ -113,7 +107,7 @@ function Sidebar({ open, onClose }) {
                   ${
                     isActive
                       ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/20'
-                      : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
                   }`
                 }
               >
@@ -124,24 +118,6 @@ function Sidebar({ open, onClose }) {
           </div>
         </nav>
 
-        {/* Informations techniques */}
-        <div className="m-4 rounded-xl border border-white/10
-          bg-white/5 p-4">
-          <div className="flex items-center gap-2">
-            <Database size={16} className="text-blue-400" />
-            <span className="text-xs font-medium">
-              Infrastructure
-            </span>
-          </div>
-
-          <p className="mt-2 text-xs text-slate-400">
-            MongoDB · FastAPI · React
-          </p>
-
-          <p className="mt-3 text-[11px] text-slate-500">
-            EduTrack v1.0.0
-          </p>
-        </div>
       </aside>
     </>
   )

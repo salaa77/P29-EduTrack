@@ -27,7 +27,7 @@ function MainLayout() {
         </main>
 
         <footer className="px-8 py-5 text-center
-          text-xs text-slate-400">
+          text-xs text-slate-500">
           EduTrack © {new Date().getFullYear()} —
           Plateforme de suivi pédagogique
         </footer>

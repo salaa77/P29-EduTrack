@@ -1,78 +1,39 @@
-
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useRef } from 'react'
 import toast from 'react-hot-toast'
 
 import {
-  getStudents,
+  getAllStudents,
   createStudent,
   updateStudent,
   deleteStudent,
 } from '../api/students'
 
-function getErrorMessage(error) {
-  const status = error.response?.status
-  const detail = error.response?.data?.detail
-
-  if (status === 409) {
-    return 'Cet identifiant ou cette adresse email existe déjà.'
-  }
-
-  if (status === 422) {
-    return 'Veuillez vérifier les informations saisies.'
-  }
-
-  if (status === 404) {
-    return 'Étudiant introuvable.'
-  }
-
-  if (status === 400 && typeof detail === 'string') {
-    return detail
-  }
-
-  return 'Une erreur est survenue. Veuillez réessayer.'
-}
+import useResource from './useResource'
+import { errorMessage } from '../api/api'
 
 export default function useStudents() {
-  const [students, setStudents] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const {
+    data: students = [],
+    loading,
+    error,
+    refresh: loadStudents,
+  } = useResource(getAllStudents)
   const [saving, setSaving] = useState(false)
-
-  const loadStudents = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-
-    try {
-      const result = await getStudents()
-
-      if (!Array.isArray(result)) {
-        throw new Error('Format de réponse invalide')
-      }
-
-      setStudents(result)
-    } catch {
-      setError('Impossible de récupérer la liste des étudiants.')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    loadStudents()
-  }, [loadStudents])
-
+  const lock = useRef(false)
   async function executeOperation(operation, message) {
+    if (lock.current) return
+    lock.current = true
     setSaving(true)
 
     try {
       await operation()
       toast.success(message)
-      await loadStudents()
+      loadStudents()
       return true
     } catch (error) {
-      toast.error(getErrorMessage(error))
-      return false
+      return errorMessage(error)
     } finally {
+      lock.current = false
       setSaving(false)
     }
   }
@@ -80,21 +41,21 @@ export default function useStudents() {
   function addStudent(data) {
     return executeOperation(
       () => createStudent(data),
-      'Étudiant ajouté avec succès.'
+      'Étudiant ajouté avec succès.',
     )
   }
 
   function editStudent(id, data) {
     return executeOperation(
       () => updateStudent(id, data),
-      'Informations mises à jour.'
+      'Informations mises à jour.',
     )
   }
 
   function removeStudent(id) {
     return executeOperation(
       () => deleteStudent(id),
-      'Étudiant supprimé avec succès.'
+      'Étudiant supprimé avec succès.',
     )
   }
 

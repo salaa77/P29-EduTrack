@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from 'react'
 import { X, Save, LoaderCircle } from 'lucide-react'
 
@@ -7,14 +6,9 @@ const inputClass = `mt-1.5 w-full rounded-xl border
   focus:border-blue-500 focus:ring-2 focus:ring-blue-100
   disabled:bg-slate-100 disabled:text-slate-500`
 
-function StudentForm({
-  student,
-  nextId,
-  onClose,
-  onSubmit,
-  saving,
-}) {
+function StudentForm({ student, nextId, onClose, onSubmit, saving }) {
   const isEditing = Boolean(student)
+  const [error, setError] = useState(null)
   const dialogRef = useRef(null)
 
   const [form, setForm] = useState({
@@ -53,8 +47,10 @@ function StudentForm({
       status: form.status,
     }
 
-    if (!payload.first_name || !payload.last_name) {
-      return
+    if (payload.first_name.length < 2 || payload.last_name.length < 2) {
+      return setError(
+        'Le nom et le prénom doivent contenir au moins deux caractères.',
+      )
     }
 
     if (!isEditing) {
@@ -63,7 +59,8 @@ function StudentForm({
 
     const success = await onSubmit(payload)
 
-    if (success) onClose()
+    if (success === true) onClose()
+    else setError(success)
   }
 
   return (
@@ -80,18 +77,16 @@ function StudentForm({
         backdrop:bg-slate-950/50"
     >
       <form onSubmit={handleSubmit}>
-
-        <div className="flex items-start justify-between
-          border-b border-slate-200 p-6">
-
+        <div
+          className="flex items-start justify-between
+          border-b border-slate-200 p-6"
+        >
           <div>
             <h2
               id="student-form-title"
               className="text-xl font-bold text-slate-900"
             >
-              {isEditing
-                ? 'Modifier un étudiant'
-                : 'Nouvel étudiant'}
+              {isEditing ? 'Modifier un étudiant' : 'Nouvel étudiant'}
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -112,7 +107,6 @@ function StudentForm({
         </div>
 
         <fieldset disabled={saving} className="space-y-5 p-6">
-
           <label className="block text-sm font-medium text-slate-700">
             Identifiant étudiant
             <input
@@ -127,7 +121,6 @@ function StudentForm({
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
-
             <label className="text-sm font-medium text-slate-700">
               Prénom
               <input
@@ -135,7 +128,8 @@ function StudentForm({
                 value={form.first_name}
                 onChange={handleChange}
                 required
-                maxLength={100}
+                minLength={2}
+                maxLength={50}
                 className={inputClass}
               />
             </label>
@@ -147,17 +141,18 @@ function StudentForm({
                 value={form.last_name}
                 onChange={handleChange}
                 required
-                maxLength={100}
+                minLength={2}
+                maxLength={50}
                 className={inputClass}
               />
             </label>
-
           </div>
 
           <label className="block text-sm font-medium text-slate-700">
             Adresse email
             <input
               type="email"
+              pattern=".+@.+[.].+"
               name="email"
               value={form.email}
               onChange={handleChange}
@@ -168,7 +163,6 @@ function StudentForm({
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
-
             <label className="text-sm font-medium text-slate-700">
               Groupe pédagogique
               <select
@@ -197,14 +191,18 @@ function StudentForm({
                 <option value="inactive">Inactif</option>
               </select>
             </label>
-
           </div>
-
         </fieldset>
 
-        <div className="flex justify-end gap-3
-          border-t border-slate-200 bg-slate-50 p-5">
-
+        {error && (
+          <p role="alert" className="px-5 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <div
+          className="flex justify-end gap-3
+          border-t border-slate-200 bg-slate-50 p-5"
+        >
           <button
             type="button"
             disabled={saving}
@@ -222,13 +220,14 @@ function StudentForm({
               bg-blue-600 px-5 py-3 text-sm font-medium
               text-white hover:bg-blue-700 disabled:opacity-60"
           >
-            {saving
-              ? <LoaderCircle size={17} className="animate-spin" />
-              : <Save size={17} />}
+            {saving ? (
+              <LoaderCircle size={17} className="animate-spin" />
+            ) : (
+              <Save size={17} />
+            )}
 
             {saving ? 'Enregistrement...' : 'Enregistrer'}
           </button>
-
         </div>
       </form>
     </dialog>

@@ -1,5 +1,5 @@
 
-import { useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { AlertTriangle, Trash2, LoaderCircle } from 'lucide-react'
 
 function DeleteStudentModal({
@@ -8,6 +8,7 @@ function DeleteStudentModal({
   onClose,
   onConfirm,
 }) {
+  const [error,setError]=useState(null)
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -20,7 +21,8 @@ function DeleteStudentModal({
   async function handleConfirm() {
     const success = await onConfirm(student.student_id)
 
-    if (success) onClose()
+    if (success===true) onClose()
+    else setError(success)
   }
 
   return (
@@ -63,6 +65,7 @@ function DeleteStudentModal({
         supprimées. Cette opération est irréversible.
       </div>
 
+      {error && <p role="alert" className="px-5 py-2 text-sm text-red-700">{error}</p>}
       <div className="mt-6 flex justify-end gap-3">
 
         <button

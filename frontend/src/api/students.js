@@ -59,3 +59,13 @@ export const updateEvaluation = async (studentId, chapterId, score) => {
 
   return response.data
 }
+
+export async function getAllStudents() {
+  const students = []
+  const limit = 200
+  while (true) {
+    const batch = await getStudents({skip: students.length, limit})
+    students.push(...batch)
+    if (batch.length < limit) return students
+  }
+}
