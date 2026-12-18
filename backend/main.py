@@ -3,7 +3,10 @@ from typing import Literal
 
 from backend.routers.analytics import router as advanced_analytics_router
 
-from fastapi.middleware.cors import CORSMiddleware
+from backend import auth
+from fastapi import APIRouter, Depends
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -35,19 +38,23 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.include_router(advanced_analytics_router)
-# Configuration CORS pour le frontend React
+app.include_router(auth.router)
+business = APIRouter(dependencies=[Depends(auth.teacher), Depends(auth.check_csrf)])
+business.include_router(advanced_analytics_router)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"]
-)
+
+@app.middleware("http")
+async def no_cache(request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    if request.url.path == "/auth/login":
+        return JSONResponse(status_code=422, content={"detail": "Identifiants invalides."})
+    return await request_validation_exception_handler(request, exc)
 
 
 # ==============================================
@@ -79,8 +86,7 @@ async def write_error(request: Request, exc: WriteError):
 
     logger.error(
         "Erreur MongoDB sur %s",
-        request.url.path,
-        exc_info=exc
+        request.url.path
     )
 
     return JSONResponse(
@@ -96,8 +102,7 @@ async def database_error(request: Request, exc: PyMongoError):
 
     logger.error(
         "Erreur MongoDB sur %s",
-        request.url.path,
-        exc_info=exc
+        request.url.path
     )
 
     return JSONResponse(
@@ -137,7 +142,7 @@ def health():
 # 3. GESTION DES ETUDIANTS
 # ==============================================
 
-@app.get("/students", tags=["Etudiants"])
+@business.get("/students", tags=["Etudiants"])
 def list_students(
     group: Literal["G1", "G2", "G3", "G4"] | None = None,
     status: Literal["active", "inactive"] | None = None,
@@ -153,7 +158,7 @@ def list_students(
     )
 
 
-@app.get("/students/{student_id}", tags=["Etudiants"])
+@business.get("/students/{student_id}", tags=["Etudiants"])
 def read_student(student_id: str):
 
     student = crud.get_student(student_id)
@@ -167,13 +172,13 @@ def read_student(student_id: str):
     return student
 
 
-@app.post("/students", status_code=201, tags=["Etudiants"])
+@business.post("/students", status_code=201, tags=["Etudiants"])
 def add_student(student: StudentCreate):
 
     return crud.create_student(student.model_dump())
 
 
-@app.put("/students/{student_id}", tags=["Etudiants"])
+@business.put("/students/{student_id}", tags=["Etudiants"])
 def edit_student(student_id: str, student: StudentUpdate):
 
     result = crud.update_student(
@@ -190,7 +195,7 @@ def edit_student(student_id: str, student: StudentUpdate):
     return result
 
 
-@app.delete("/students/{student_id}", tags=["Etudiants"])
+@business.delete("/students/{student_id}", tags=["Etudiants"])
 def remove_student(student_id: str):
 
     if not crud.delete_student(student_id):
@@ -209,7 +214,7 @@ def remove_student(student_id: str):
 # 4. GESTION DES MODULES
 # ==============================================
 
-@app.get("/courses", tags=["Modules"])
+@business.get("/courses", tags=["Modules"])
 def list_courses():
 
     return crud.get_courses()
@@ -219,7 +224,7 @@ def list_courses():
 # 5. GESTION DES ACTIVITES
 # ==============================================
 
-@app.put(
+@business.put(
     "/activities/{student_id}/{chapter_id}",
     tags=["Activites"]
 )
@@ -259,7 +264,7 @@ def edit_activity(
 # 6. GESTION DES EVALUATIONS
 # ==============================================
 
-@app.put(
+@business.put(
     "/evaluations/{student_id}/{chapter_id}",
     tags=["Evaluations"]
 )
@@ -288,25 +293,25 @@ def edit_evaluation(
 # 7. STATISTIQUES GENERALES
 # ==============================================
 
-@app.get("/analytics/overview", tags=["Statistiques"])
+@business.get("/analytics/overview", tags=["Statistiques"])
 def overview():
 
     return analytics.get_overview()
 
 
-@app.get("/analytics/groups", tags=["Statistiques"])
+@business.get("/analytics/groups", tags=["Statistiques"])
 def groups():
 
     return analytics.get_group_statistics()
 
 
-@app.get("/analytics/chapters", tags=["Statistiques"])
+@business.get("/analytics/chapters", tags=["Statistiques"])
 def chapters():
 
     return analytics.get_chapter_statistics()
 
 
-@app.get("/analytics/at-risk", tags=["Statistiques"])
+@business.get("/analytics/at-risk", tags=["Statistiques"])
 def at_risk(
     score_threshold: float = Query(10, ge=0, le=20),
     progress_threshold: float = Query(50, ge=0, le=100)
@@ -318,7 +323,7 @@ def at_risk(
     )
 
 
-@app.get("/analytics/top-students", tags=["Statistiques"])
+@business.get("/analytics/top-students", tags=["Statistiques"])
 def top_students(
     limit: int = Query(10, ge=1, le=100)
 ):
@@ -326,7 +331,7 @@ def top_students(
     return analytics.get_top_students(limit)
 
 
-@app.get(
+@business.get(
     "/analytics/activity-distribution",
     tags=["Statistiques"]
 )
@@ -339,7 +344,7 @@ def activity_distribution():
 # 8. SUIVI INDIVIDUEL
 # ==============================================
 
-@app.get(
+@business.get(
     "/analytics/students/{student_id}",
     tags=["Suivi individuel"]
 )
@@ -354,7 +359,7 @@ def student_progress(student_id: str):
     return analytics.get_student_progress(student_id)
 
 
-@app.get(
+@business.get(
     "/analytics/students/{student_id}/chapters",
     tags=["Suivi individuel"]
 )
@@ -369,7 +374,7 @@ def student_chapters(student_id: str):
     return analytics.get_student_chapters(student_id)
 
 
-@app.get(
+@business.get(
     "/analytics/students/{student_id}/evaluations",
     tags=["Suivi individuel"]
 )
@@ -382,3 +387,6 @@ def student_evaluations(student_id: str):
         )
 
     return analytics.get_evaluation_history(student_id)
+
+
+app.include_router(business)

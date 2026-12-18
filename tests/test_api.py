@@ -1,16 +1,8 @@
 """Contrats HTTP de FastAPI : succes, donnees invalides et erreurs MongoDB."""
 import pytest
-from fastapi.testclient import TestClient
 from pymongo.errors import ConnectionFailure, WriteError
 
 from backend import crud
-from backend.main import app
-
-
-@pytest.fixture
-def api():
-    with TestClient(app) as client:
-        yield client
 
 
 def test_home(api):

@@ -1,12 +1,27 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000',
+  baseURL: '/api',
   timeout: 10000,
   headers: {
+    'X-EduTrack': '1',
     'Content-Type': 'application/json',
   },
 })
+
+api.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401 && error.config.url !== '/auth/login') {
+    window.dispatchEvent(new Event('session-ended'))
+  }
+  return Promise.reject(error)
+})
+
+export const getSession = async () => (await api.get('/auth/me')).data
+export const login = async (email, password) =>
+  (await api.post('/auth/login', { email, password })).data
+export const logout = () => api.post('/auth/logout')
+export const getPersonalDashboard = async () =>
+  (await api.get('/auth/me/dashboard')).data
 
 export default api
 
