@@ -1,3 +1,4 @@
+import Account from './Account'
 
 import { NavLink } from 'react-router-dom'
 import {
@@ -42,10 +43,9 @@ const navigation = [
     path: '/alerts',
     icon: BellRing,
   },
-
 ]
 
-function Sidebar({ open, onClose }) {
+function Sidebar({ open, onClose, account }) {
   return (
     <>
       {open && (
@@ -62,18 +62,14 @@ function Sidebar({ open, onClose }) {
         ${open ? 'translate-x-0' : '-translate-x-full invisible lg:visible'}`}
       >
         {/* Identite visuelle */}
-        <div className="flex items-center gap-3 px-6 py-8">
+        <div className="flex items-center gap-3 px-4 py-7">
           <div className="rounded-xl bg-blue-600 p-2.5">
-            <GraduationCap size={27} />
+            <GraduationCap size={23} />
           </div>
 
           <div>
-            <h1 className="text-xl font-bold tracking-tight">
-              EduTrack
-            </h1>
-            <p className="text-xs text-slate-300">
-              Suivi pédagogique
-            </p>
+            <h1 className="text-xl font-bold tracking-tight">EduTrack</h1>
+            <p className="text-xs text-slate-300">Intelligence pédagogique</p>
           </div>
 
           <button
@@ -89,8 +85,10 @@ function Sidebar({ open, onClose }) {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-7">
-          <p className="mb-4 px-3 text-[11px] font-semibold
-            tracking-[0.14em] text-slate-300">
+          <p
+            className="mb-4 px-3 text-[11px] font-semibold
+            tracking-[0.14em] text-slate-300"
+          >
             ESPACE PÉDAGOGIQUE
           </p>
 
@@ -118,6 +116,9 @@ function Sidebar({ open, onClose }) {
           </div>
         </nav>
 
+        <div className="mx-4 border-t border-white/15 py-5">
+          <Account {...account} />
+        </div>
       </aside>
     </>
   )

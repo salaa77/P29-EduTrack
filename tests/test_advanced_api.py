@@ -1,13 +1,14 @@
 import pytest
 
-from fastapi.testclient import TestClient
 from pymongo.errors import ConnectionFailure
 
-from backend.main import app
 from backend.routers import analytics as router_module
 
 
-client = TestClient(app)
+@pytest.fixture
+def client(api):
+    return api
+
 
 PREFIX = "/analytics/advanced"
 
@@ -20,9 +21,7 @@ PREFIX = "/analytics/advanced"
     "student-risk",
     "evaluation-profile"
 ])
-def test_advanced_endpoint_status(
-    analytics_db, endpoint
-):
+def test_advanced_endpoint_status(client, analytics_db, endpoint):
 
     response = client.get(f"{PREFIX}/{endpoint}")
 
@@ -36,9 +35,7 @@ def test_advanced_endpoint_status(
     "monthly-performance",
     "student-risk"
 ])
-def test_endpoint_returns_list(
-    analytics_db, endpoint
-):
+def test_endpoint_returns_list(client, analytics_db, endpoint):
 
     response = client.get(f"{PREFIX}/{endpoint}")
 
@@ -46,7 +43,7 @@ def test_endpoint_returns_list(
     assert isinstance(response.json(), list)
 
 
-def test_profile_returns_dictionary(analytics_db):
+def test_profile_returns_dictionary(client, analytics_db):
 
     response = client.get(
         f"{PREFIX}/evaluation-profile"
@@ -62,7 +59,7 @@ def test_profile_returns_dictionary(analytics_db):
     assert "success_failure" in data
 
 
-def test_api_course_average(analytics_db):
+def test_api_course_average(client, analytics_db):
 
     response = client.get(
         f"{PREFIX}/course-performance"
@@ -73,7 +70,7 @@ def test_api_course_average(analytics_db):
     assert response.json()[0]["average_score"] == 10.67
 
 
-def test_api_risk_count(analytics_db):
+def test_api_risk_count(client, analytics_db):
 
     response = client.get(
         f"{PREFIX}/student-risk"
@@ -83,7 +80,7 @@ def test_api_risk_count(analytics_db):
     assert len(response.json()) == 4
 
 
-def test_unknown_endpoint():
+def test_unknown_endpoint(client):
 
     response = client.get(
         f"{PREFIX}/unknown"
@@ -92,7 +89,7 @@ def test_unknown_endpoint():
     assert response.status_code == 404
 
 
-def test_method_not_allowed():
+def test_method_not_allowed(client):
 
     response = client.post(
         f"{PREFIX}/score-distribution"
@@ -101,7 +98,7 @@ def test_method_not_allowed():
     assert response.status_code == 405
 
 
-def test_database_failure(monkeypatch):
+def test_database_failure(client, monkeypatch):
 
     def failing_query():
 

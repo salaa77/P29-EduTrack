@@ -5,6 +5,10 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+import secrets
+from fastapi.testclient import TestClient
+from backend import auth
+from scripts.init_auth import initialize
 
 from backend import advanced_analytics, analytics, crud, integrity, main
 from backend.database import client, db
@@ -41,7 +45,7 @@ def empty_db(monkeypatch):
     """Base vierge par test + redirection de tous les acces applicatifs."""
     with temporary_database() as database:
         with monkeypatch.context() as m:
-            for module in (advanced_analytics, analytics, crud, integrity, main):
+            for module in (advanced_analytics, analytics, crud, integrity, main, auth):
                 m.setattr(module, "db", database)
             yield database
 
@@ -92,3 +96,31 @@ def student_payload():
         "student_id": "STU999", "first_name": "Salah", "last_name": "Test",
         "email": "stu999@example.com", "group": "G2", "status": "active",
     }
+
+
+@pytest.fixture(scope="session")
+def credentials():
+    password = secrets.token_urlsafe(24)
+    return password, auth.hasher.hash(password)
+
+
+@pytest.fixture
+def browser(empty_db, credentials):
+    initialize(empty_db)
+    empty_db.users.insert_one({
+        "email": "teacher@example.com", "role": "teacher", "active": True,
+        "password_hash": credentials[1],
+    })
+    with TestClient(main.app, headers={
+        "Origin": "http://localhost:5173", "X-EduTrack": "1"
+    }) as client:
+        yield client
+
+
+@pytest.fixture
+def api(browser, credentials):
+    result = browser.post("/auth/login", json={
+        "email": "teacher@example.com", "password": credentials[0],
+    })
+    assert result.status_code == 200
+    return browser
