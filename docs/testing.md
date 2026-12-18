@@ -1,4 +1,4 @@
-# Tests EduTrack — B1.10
+# Tests EduTrack — Backend et authentification
 
 ## Prerequis
 
@@ -11,12 +11,13 @@ Depuis la racine du projet :
 ```bat
 conda activate edutrack
 python -m pytest --collect-only -q
-python -m pytest --cov=backend --cov-report=term-missing --cov-report=html
+python -m pytest --cov=backend --cov-report=term-missing --cov-report=html --cov-fail-under=95
 ```
 
-Le nombre de cas attendu d'apres les parametrisations est 252 (97
-precedents et 155 nouveaux). Ce nombre ne constitue pas un resultat
-d'execution. La couverture cible est au moins 85 %, a verifier localement.
+La suite de livraison comprend 265 cas, dont 13 contrôles d’authentification.
+Le [workflow backend](../.github/workflows/backend-ci.yml) exige au moins
+95 % de couverture du paquet `backend`. Voir le [guide d’installation](../README.md)
+pour utiliser un environnement virtuel Python à la place de Conda.
 
 ## Organisation
 
@@ -30,6 +31,7 @@ d'execution. La couverture cible est au moins 85 %, a verifier localement.
 | test_crud.py | Creation, lecture, modification, suppression, upsert et references |
 | test_integrity.py | Detection des orphelins, doublons, migration de validateurs |
 | test_api.py | Routes principales et codes HTTP, erreurs MongoDB simulees |
+| test_auth.py | Sessions, rôles, isolation des dossiers, CSRF, contraintes et provisionnement |
 | test_schemas.py | Validation des entrees Pydantic |
 | test_database.py | Configuration et diagnostic de connexion simule |
 
@@ -76,6 +78,7 @@ les tests d'integration.
   progression 0 => temps et tentatives 0 est actuellement imposee par l'API.
 - Le score de risque est un indicateur heuristique sur donnees fictives,
   et non une prediction ML validee.
-- L'API locale ne dispose pas d'authentification dans cette version.
+- Les tests API ouvrent de vraies sessions sur des comptes temporaires.
+  Le périmètre de couverture Python exclut l’interface React.
 
 Ces points ne sont pas corriges par l'ajout des tests.
